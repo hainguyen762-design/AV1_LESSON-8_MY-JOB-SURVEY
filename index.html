@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Job Survey</title>
+<meta name="claude:search" content="An online job interest survey for beginner English learners. Students tap Yes or No for 12 simple questions using want to, prefer to, need to and plan to, answer 4 work-style questions, then see which job group fits them: People, Computers, Creative and Food, or Business. Similar to a career quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--bg:#F2F6FA;--card:#FFFFFF;--ink:#16243A;--mute:#5B6B82;--line:#D5DEE9;--accent:#0E8F83;--accent-ink:#FFFFFF;--no:#C4553B;--hi:#FFE6A3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A2B;--card:#18263B;--ink:#EAF0F8;--mute:#9DB0C9;--line:#2C3E58;--accent:#35C2B3;--accent-ink:#06201D;--no:#F08B72;--hi:#5A4A17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A2B;--card:#18263B;--ink:#EAF0F8;--mute:#9DB0C9;--line:#2C3E58;--accent:#35C2B3;--accent-ink:#06201D;--no:#F08B72;--hi:#5A4A17;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:2rem;line-height:1.15;margin:8px 0 4px;font-weight:800}
+h2{font-size:1.3rem;margin:36px 0 4px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 12px}
+.vi{color:var(--mute);font-size:.88rem}
+.name{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.name input{flex:1 1 200px;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0}
+.bar div{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.bar span{font-size:.85rem;color:var(--mute)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.q.miss{border-color:var(--no)}
+.q p{margin:0 0 4px;font-weight:700}
+.q b{color:var(--accent)}
+.opts{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.opt{flex:1 1 120px;min-height:48px;font:inherit;font-weight:800;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;cursor:pointer;padding:8px 12px}
+.opt:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.on.no{background:var(--no);border-color:var(--no);color:#fff}
+.words{font-size:.85rem;color:var(--mute);margin-top:18px}
+.go{display:block;width:100%;margin-top:24px;min-height:56px;font:inherit;font-size:1.15rem;font-weight:800;background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;cursor:pointer}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);font:inherit;font-weight:700;border-radius:12px;min-height:44px;padding:6px 14px;cursor:pointer}
+#msg{color:var(--no);font-weight:700;margin:10px 0 0;min-height:1.4em}
+#result{display:none;margin-top:12px}
+.row{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;margin:8px 0}
+.row .t{height:18px;background:var(--line);border-radius:9px;overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--accent);width:0;transition:width .6s}
+.row.top .t i{background:#E8A317}
+.row.top span:first-child{font-weight:800}
+.win{background:var(--hi);border-radius:14px;padding:14px 16px;margin:14px 0}
+.win h3{margin:0 0 4px;font-size:1.25rem}
+.win ul{margin:6px 0 0;padding-left:20px}
+.say{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
+.say p{margin:8px 0}
+.say select{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.hide{display:none}
+@media (max-width:480px){.row{grid-template-columns:110px 1fr 32px;font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>My Job Survey</h1>
+<p class="sub">What job is good for me?</p>
+<p class="vi">Chạm vào Yes hoặc No cho mỗi câu. (Yes = Có, No = Không)</p>
+<div class="name"><input id="nm" type="text" placeholder="My name / Tên của tôi" aria-label="My name"><input id="cl" type="text" placeholder="Class / Lớp" aria-label="Class"></div>
+
+<div class="bar"><div><i id="pb"></i></div><span id="pt">0 / 16</span></div>
+
+<h2>Part 1: Yes or No?</h2>
+<div id="p1"></div>
+<p class="words">Từ mới: people (mọi người), sick (ốm/bệnh), children (trẻ em), all day (cả ngày), cook (nấu ăn), draw (vẽ), photo (ảnh), video, new (mới), sell (bán), money (tiền), own shop (cửa hàng riêng).</p>
+
+<h2>Part 2: How do I like to work?</h2>
+<div id="p2"></div>
+
+<button class="go" id="go" type="button">See my result</button>
+<p id="msg" role="alert"></p>
+
+<section id="result" aria-live="polite">
+<h2>My result</h2>
+<p class="sub" id="who"></p>
+<div id="bars"></div>
+<div id="win"></div>
+<h2>Say it!</h2>
+<div class="say" id="say"></div>
+<p style="margin-top:20px"><button class="ghost" id="again" type="button">Do the survey again</button></p>
+</section>
+</main>
+<script>
+var G={A:{n:"People",e:"🤝",jobs:["teacher (giáo viên)","nurse (y tá)","doctor (bác sĩ)","tour guide (hướng dẫn viên)","receptionist (lễ tân)"],can:"You can talk to people, help people and work in a team."},
+B:{n:"Computers",e:"💻",jobs:["IT worker (nhân viên IT)","game maker (người làm game)","web designer (thiết kế web)","engineer (kỹ sư)"],can:"You can use computers, learn new skills and solve problems."},
+C:{n:"Creative & Food",e:"🎨",jobs:["chef / cook (đầu bếp)","designer (nhà thiết kế)","photographer (nhiếp ảnh gia)","video maker (người làm video)","artist (họa sĩ)"],can:"You can make new things and use your ideas."},
+D:{n:"Business",e:"💼",jobs:["salesperson (nhân viên bán hàng)","shop owner (chủ cửa hàng)","accountant (kế toán)","bank worker (nhân viên ngân hàng)"],can:"You can sell things, count money and talk to customers."}};
+var Q=[["A","Do you <b>want to</b> work with <b>people</b>?"],["A","Do you <b>want to</b> help <b>sick people</b> or <b>children</b>?"],["A","Do you <b>prefer to</b> talk to people <b>all day</b>?"],
+["B","Do you <b>want to</b> work with <b>computers</b>?"],["B","Do you <b>plan to</b> make <b>games</b>, <b>apps</b> or <b>websites</b>?"],["B","Do you <b>need to</b> learn <b>computer skills</b>?"],
+["C","Do you <b>want to</b> <b>cook</b> food?"],["C","Do you <b>want to</b> <b>draw</b>, take <b>photos</b> or make <b>videos</b>?"],["C","Do you <b>prefer to</b> make <b>new things</b>?"],
+["D","Do you <b>want to</b> <b>sell</b> things?"],["D","Do you <b>need to</b> count <b>money</b> in your job?"],["D","Do you <b>plan to</b> have your <b>own shop</b>?"]];
+var W=[["Do you <b>prefer to</b> work …?",["alone (một mình)","with a team (làm nhóm)"]],["Do you <b>prefer to</b> work …?",["inside (trong nhà)","outside (ngoài trời)"]],["Do you <b>need to</b> use English in your job?",["Yes","No"]],["Do you <b>plan to</b> study more after university?",["Yes","No"]]];
+var ans=[],wa=[];
+function card(i,html,opts,store,off){var d=document.createElement("div");d.className="q";d.id="q"+(i+off);
+d.innerHTML="<p>"+(i+1+off)+". "+html+"</p><div class='opts'></div>";var o=d.querySelector(".opts");
+opts.forEach(function(t,k){var b=document.createElement("button");b.type="button";b.className="opt"+(opts.length==2&&off<12&&k==1?" no":"");b.textContent=t;
+b.onclick=function(){store[i]=k;[].forEach.call(o.children,function(c,j){c.classList.toggle("on",j==k);c.setAttribute("aria-pressed",j==k)});d.classList.remove("miss");prog()};
+b.setAttribute("aria-pressed","false");o.appendChild(b)});return d}
+Q.forEach(function(q,i){document.getElementById("p1").appendChild(card(i,q[1],["Yes","No"],ans,0))});
+W.forEach(function(q,i){document.getElementById("p2").appendChild(card(i,q[0],q[1],wa,12))});
+function prog(){var n=0;for(var i=0;i<12;i++)if(ans[i]!==undefined)n++;for(i=0;i<4;i++)if(wa[i]!==undefined)n++;
+document.getElementById("pb").style.width=(n/16*100)+"%";document.getElementById("pt").textContent=n+" / 16"}
+document.getElementById("go").onclick=function(){
+var first=null;for(var i=0;i<16;i++){var v=i<12?ans[i]:wa[i-12];if(v===undefined){var e=document.getElementById("q"+i);e.classList.add("miss");if(!first)first=e}}
+var m=document.getElementById("msg");
+if(first){m.textContent="Please answer all questions. (Hãy trả lời hết các câu.)";first.scrollIntoView({behavior:"smooth",block:"center"});return}
+m.textContent="";var c={A:0,B:0,C:0,D:0};Q.forEach(function(q,i){if(ans[i]===0)c[q[0]]++});
+var mx=Math.max(c.A,c.B,c.C,c.D),keys=Object.keys(c);
+var nm=document.getElementById("nm").value.trim();document.getElementById("who").textContent=(nm?nm+" – ":"")+"Your Yes ✓ for each group:";
+var bars=document.getElementById("bars");bars.innerHTML="";
+keys.forEach(function(k){var r=document.createElement("div");r.className="row"+(c[k]==mx&&mx>0?" top":"");
+r.innerHTML="<span>"+G[k].e+" "+G[k].n+"</span><div class='t'><i></i></div><span>"+c[k]+"/3</span>";bars.appendChild(r);
+var f=r.querySelector("i");setTimeout(function(){f.style.width=(c[k]/3*100)+"%"},50)});
+var w=document.getElementById("win"),say=document.getElementById("say"),jobs=[];
+if(mx==0){w.innerHTML="<div class='win'><h3>Not sure yet?</h3><p>You have 0 Yes. Try again, or ask your teacher. (Bạn chưa chọn Yes nào. Hãy thử lại hoặc hỏi giáo viên.)</p></div>";say.innerHTML="";}
+else{var tops=keys.filter(function(k){return c[k]==mx}),h="";
+tops.forEach(function(k){jobs=jobs.concat(G[k].jobs);h+="<div class='win'><h3>"+G[k].e+" "+G[k].n+" – "+(mx==3?"Very good for you!":mx==2?"Good for you.":"A little good for you.")+"</h3><p>"+G[k].can+"</p><ul>"+G[k].jobs.map(function(j){return "<li>"+j+"</li>"}).join("")+"</ul></div>"});
+if(tops.length>1)h="<p class='vi'>Hai nhóm bằng điểm: bạn hợp với cả hai nhóm!</p>"+h;
+if(mx<2)h+="<p class='vi'>Điểm còn thấp, hãy thử thêm các nhóm nghề khác nữa nhé.</p>";
+w.innerHTML=h;
+var opt=jobs.map(function(j){return "<option>"+j.split(" (")[0]+"</option>"}).join("");
+var st=wa[0]==0?"alone":"with a team";
+say.innerHTML="<p>1. I <b>want to</b> be a(n) <select aria-label='job'>"+opt+"</select>.</p><p>2. I <b>prefer to</b> work "+st+" and work "+(wa[1]==0?"inside":"outside")+".</p><p>3. I "+(wa[2]==0?"<b>need to</b> use English in my job.":"do not need to use English in my job.")+"</p><p>4. I "+(wa[3]==0?"<b>plan to</b> study more after university.":"do not plan to study more after university.")+"</p><p class='vi'>Read your sentences to a friend. Ask: <i>What job do you want to do? Why?</i></p>"}
+var r=document.getElementById("result");r.style.display="block";r.scrollIntoView({behavior:"smooth",block:"start"})};
+document.getElementById("again").onclick=function(){ans.length=0;wa.length=0;[].forEach.call(document.querySelectorAll(".opt"),function(b){b.classList.remove("on");b.setAttribute("aria-pressed","false")});
+document.getElementById("result").style.display="none";prog();window.scrollTo({top:0,behavior:"smooth"})};
+</script>
+</body>
+</html>
